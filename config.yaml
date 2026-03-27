@@ -1,0 +1,138 @@
+# Recursive Language Model (RLM) Configuration
+
+# Threshold Settings
+thresholds:
+  # Minimum prompt length (in tokens) to activate RLM scaffold
+  # Below this, direct LLM call is used
+  min_prompt_length: 4000  # ~3K tokens
+  
+  # Recommended threshold based on paper findings
+  # RLM becomes beneficial around this point
+  recommended_prompt_length: 8000  # ~6K tokens
+  
+  # Chunk size for decomposition (in lines)
+  default_chunk_size: 100
+  
+  # Maximum chunk size before forced splitting
+  max_chunk_size: 1000
+
+# Iteration Limits
+iterations:
+  # Maximum iterations for root RLM
+  max_root_iterations: 100
+  
+  # Maximum iterations for sub-RLM calls
+  max_sub_iterations: 50
+  
+  # Maximum recursion depth
+  max_recursion_depth: 10
+
+# Metadata Settings
+metadata:
+  # Length of prompt prefix/suffix in metadata (characters)
+  prefix_length: 500
+  
+  # Length of stdout preview in metadata
+  stdout_preview_length: 500
+  
+  # Maximum history items to keep in context
+  max_history_items: 20
+
+# Cost Tracking
+budget:
+  # Default budget limit in USD (null = unlimited)
+  default_budget_limit: null
+  
+  # Warning threshold at 80% of budget
+  warning_threshold: 0.8
+
+# Model Configuration
+models:
+  # Root model (more capable)
+  root:
+    name: "gpt-4o"
+    temperature: 0.7
+    max_tokens: 4096
+  
+  # Sub-call model (can be cheaper/faster)
+  sub:
+    name: "gpt-4o-mini"
+    temperature: 0.7
+    max_tokens: 2048
+  
+  # Local model settings (if applicable)
+  local:
+    enabled: false
+    path: null
+    device: "auto"
+
+# Pricing (USD per 1K tokens)
+pricing:
+  gpt-4o:
+    prompt: 0.0025
+    completion: 0.01
+  gpt-4o-mini:
+    prompt: 0.00015
+    completion: 0.0006
+  gpt-4:
+    prompt: 0.03
+    completion: 0.06
+  gpt-3.5-turbo:
+    prompt: 0.0005
+    completion: 0.0015
+  claude-3-opus:
+    prompt: 0.015
+    completion: 0.075
+  claude-3-sonnet:
+    prompt: 0.003
+    completion: 0.015
+  claude-3-haiku:
+    prompt: 0.00025
+    completion: 0.00125
+  qwen3-8b:
+    prompt: 0.0001
+    completion: 0.0002
+  qwen3-coder-480b:
+    prompt: 0.002
+    completion: 0.006
+
+# Task-Specific Settings
+tasks:
+  # Needle-in-haystack tasks
+  niah:
+    chunk_size: 500
+    use_sub_calls: true
+  
+  # Summarization tasks
+  summarization:
+    chunk_size: 200
+    use_sub_calls: true
+  
+  # Question answering
+  qa:
+    chunk_size: 100
+    use_sub_calls: true
+  
+  # Code analysis
+  code_analysis:
+    chunk_size: 50  # Files per chunk
+    use_sub_calls: true
+  
+  # Pairwise analysis (OOLONG-Pairs style)
+  pairwise:
+    chunk_size: 20  # Pairs per chunk
+    use_sub_calls: true
+
+# Logging
+logging:
+  level: "INFO"
+  log_code_execution: true
+  log_sub_calls: true
+  
+# Integration with OpenClaw
+openclaw:
+  # Use OpenClaw's tool system for sub-calls
+  use_tool_system: true
+  
+  # Tool name for RLM sub-calls
+  tool_name: "rlm_subcall"
